@@ -24,6 +24,7 @@ from .CurledWake import (
     vortex_field_from_turbine,
 )
 from .utils.integrate import IntegrationException
+from mitwindfarm.Rotor import compute_x0_with_TI
 
 
 def v_adv_upwind(y, u, v):
@@ -541,15 +542,14 @@ def get_x_nw(x, yax, zax, turbines, use_constant_x0=None):
         if use_constant_x0 is not None:
             x0 = use_constant_x0
         else:
-            x0 = (
-                t.rotor_solution.extra.x0
-                if hasattr(t.rotor_solution.extra, "x0")
-                else np.inf
-            )
-            if x0 == np.inf:
-                raise ValueError(
-                    "Rotor has no `x0` value defined, please provide a value for `use_constant_x0`."
-                )
+            if (
+                hasattr(t.rotor_solution.extra, "x0") and
+                t.rotor_solution.extra.x0 is not None and # from inside FLORIS
+                t.rotor_solution.extra.x0 < np.inf
+            ):
+                x0 = t.rotor_solution.extra.x0
+            else: 
+                x0 = compute_x0_with_TI(t.rotor_solution)
 
         normfact = (x0 - xlocal) / x0
         if "ic" in t.fields:
