@@ -1750,7 +1750,11 @@ def get_heaviside(x, yax, turbines, use_constant_x0=None):
         if use_constant_x0 is not None:
             x0 = use_constant_x0
         else:
-            if hasattr(t.rotor_solution.extra, "x0") and t.rotor_solution.extra.x0 < np.inf:
+            if (
+                hasattr(t.rotor_solution.extra, "x0") and
+                t.rotor_solution.extra.x0 is not None and # from inside FLORIS
+                t.rotor_solution.extra.x0 < np.inf
+            ):
                 x0 = t.rotor_solution.extra.x0
             else: 
                 x0 = compute_x0_with_TI(t.rotor_solution)
