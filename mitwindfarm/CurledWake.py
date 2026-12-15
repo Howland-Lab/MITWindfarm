@@ -77,6 +77,7 @@ class CurledWakeWindfield(Windfield):
         clip_u: float = 0.1,
         use_r4: bool = None,
         sigma_0_fw: float = 0.21,
+        max_iter: int = 10,
         auto_expand: bool = True,
         verbose: bool = False,
     ):
@@ -131,6 +132,7 @@ class CurledWakeWindfield(Windfield):
         self.N_vortex = N_vortex
         self.sigma_vortex = sigma_vortex
         self.use_constant_x0 = use_constant_x0
+        self.max_iter = max_iter
 
         if "scipy" not in self.ivp_name:
             self.ivp_kwargs.setdefault("dt", self.dx)
@@ -837,6 +839,7 @@ class DefaultUModel(CurledUModel):
                 rotor,
                 sigma_ic=curl.sigma_ic,
                 sigma_0_fw=curl.sigma_0_fw,
+                max_iter=curl.max_iter,
             )
             
         self._add_to_latest(delta_u)
